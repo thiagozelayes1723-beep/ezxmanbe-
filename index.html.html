@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma Municipal de Zonas y Reservas</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Atkinson Hyperlegible, Lora, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Lora:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Configuración de paleta: 60% Beige (#F6EFE4), 30% Marrón Claro (#C7A98B / #B89675), 10% Verde (#2F6F4E) -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            beige: {
+              50: '#FBF8F3',
+              100: '#F6EFE4',
+              200: '#EDE1CE',
+              300: '#DFCEB4',
+            },
+            cbrown: {
+              100: '#EFE3D5',
+              200: '#DEC9B1',
+              300: '#C7A98B',
+              400: '#B89675',
+              500: '#9C7A59',
+              600: '#7D5F42',
+            },
+            mgreen: {
+              50: '#EDF6F1',
+              100: '#D3E8DC',
+              500: '#2F6F4E',
+              600: '#255A3E',
+              700: '#1B442E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Hoja de estilos externa conectada -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-beige-100 text-cbrown-600 selection:bg-mgreen-100 selection:text-mgreen-700">
+
+  <!-- Barra Superior Institucional (30% Marrón Claro + 10% Verde) -->
+  <header class="sticky top-0 z-30 bg-cbrown-300/95 backdrop-blur border-b border-cbrown-400 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Marca Municipal -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-mgreen-500 text-beige-50 flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-mgreen-500 text-beige-50">
+                Municipalidad Vecinal
+              </span>
+              <span class="hidden sm:inline text-xs text-cbrown-600 font-medium">Red de Espacios Públicos</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold text-cbrown-600 leading-tight">
+              Plataforma Municipal de Zonas y Reservas
+            </h1>
+          </div>
+        </div>
+
+        <!-- Acciones Rápidas: Avisos + Configuración / Tipografía -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button
+            id="btnToggleNotifCenter"
+            type="button"
+            onclick="toggleNotifDrawer()"
+            class="relative inline-flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-beige-100 hover:bg-beige-50 text-cbrown-600 border border-cbrown-400 transition cursor-pointer"
+            aria-label="Ver avisos y notificaciones del sistema"
+          >
+            <svg class="w-4 h-4 text-mgreen-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span class="hidden md:inline">Avisos</span>
+            <span id="notifBadge" class="inline-flex items-center justify-center w-5 h-5 text-xs font-bold rounded-full bg-mgreen-500 text-beige-50">2</span>
+          </button>
+
+          <button
+            id="btnOpenSettings"
+            type="button"
+            onclick="openSettingsModal()"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-mgreen-500 hover:bg-mgreen-600 text-beige-50 shadow-sm transition cursor-pointer"
+            aria-label="Abrir configuración de tipografía y accesibilidad"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Tipografía y Ajustes</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector de los 3 Segmentos Vecinales -->
+      <div class="pb-3 pt-1 border-t border-cbrown-400/60">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-cbrown-600">
+            Selecciona tu perfil vecinal:
+          </span>
+          <div id="segmentTabs" class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full sm:w-auto" role="tablist" aria-label="Segmentos de vecinos">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-segment="worker"
+              onclick="selectSegment('worker')"
+              class="segment-btn px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left sm:text-center border transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>💼</span>
+              <span>Ocupación Laboral Tiempo Completo</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-segment="senior"
+              onclick="selectSegment('senior')"
+              class="segment-btn px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left sm:text-center border transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>🌿</span>
+              <span>Edad Avanzada</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-segment="family"
+              onclick="selectSegment('family')"
+              class="segment-btn px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left sm:text-center border transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>👨‍👩‍👧‍👦</span>
+              <span>Padres o Apoderados de Familia</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notificación Push Interna de Estado del Sistema -->
+  <div id="pushNotificationBanner" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4"></div>
+
+  <!-- Contenedor de Mensajes en Pantalla -->
+  <div id="toastFeedback" class="fixed bottom-5 right-5 z-50 max-w-sm w-full pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Contenido Principal (60% Beige predominante) -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+    <!-- Cabecera del Segmento Activo + Navegación de Secciones Comunes -->
+    <section class="card-surface bg-beige-50 rounded-2xl border border-cbrown-300 p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div id="activeSegmentBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-mgreen-500 text-beige-50">
+            Perfil Activo
+          </div>
+          <h2 id="activeSegmentTitle" class="text-2xl font-bold text-cbrown-600">
+            Vecinos de Ocupación Laboral de Tiempo Completo
+          </h2>
+          <p id="activeSegmentDesc" class="text-cbrown-500 text-sm sm:text-base max-w-3xl">
+            Explora espacios disponibles tras tu jornada laboral, consulta horarios nocturnos o de tarde y reserva en pocos pasos.
+          </p>
+        </div>
+
+        <nav aria-label="Secciones de la plataforma" class="flex flex-wrap gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="scrollToSection('section-mapa')"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-cbrown-200 hover:bg-cbrown-300 text-cbrown-600 border border-cbrown-400/50 transition cursor-pointer"
+          >
+            🗺️ Mapa Interactivo
+          </button>
+          <button
+            type="button"
+            onclick="scrollToSection('section-reservas')"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-cbrown-200 hover:bg-cbrown-300 text-cbrown-600 border border-cbrown-400/50 transition cursor-pointer"
+          >
+            📅 Reservar Zona
+          </button>
+          <button
+            type="button"
+            onclick="scrollToSection('section-actividades')"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-cbrown-200 hover:bg-cbrown-300 text-cbrown-600 border border-cbrown-400/50 transition cursor-pointer"
+          >
+            ✨ Actividades Extras
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 1: MAPA INTERACTIVO + BUSCADOR DE LUGARES -->
+    <section id="section-mapa" class="card-surface bg-beige-50 rounded-2xl border border-cbrown-300 p-5 sm:p-6 shadow-sm space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cbrown-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mgreen-500">Geolocalización Municipal</span>
+          <h3 class="text-xl font-bold text-cbrown-600 mt-0.5">
+            Mapa Interactivo de Tu Ubicación y Zonas Disponibles
+          </h3>
+          <p class="text-sm text-cbrown-500 mt-1">
+            Visualiza tu posición actual en el distrito y haz clic en cualquier zona para señalarla con el ícono de búsqueda o inspeccionarla.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-filter="all"
+            onclick="setZoneFilter('all')"
+            class="filter-chip px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-mgreen-500 text-beige-50 transition cursor-pointer"
+          >
+            Todas (5)
+          </button>
+          <button
+            type="button"
+            data-filter="parque"
+            onclick="setZoneFilter('parque')"
+            class="filter-chip px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cbrown-200 text-cbrown-600 hover:bg-cbrown-300 transition cursor-pointer"
+          >
+            Parques y Áreas Verdes
+          </button>
+          <button
+            type="button"
+            data-filter="deporte"
+            onclick="setZoneFilter('deporte')"
+            class="filter-chip px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cbrown-200 text-cbrown-600 hover:bg-cbrown-300 transition cursor-pointer"
+          >
+            Deporte y Bienestar
+          </button>
+          <button
+            type="button"
+            data-filter="cultura"
+            onclick="setZoneFilter('cultura')"
+            class="filter-chip px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cbrown-200 text-cbrown-600 hover:bg-cbrown-300 transition cursor-pointer"
+          >
+            Cultura y Encuentro
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Mapa SVG Interactivo -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="relative rounded-2xl overflow-hidden border border-cbrown-300 bg-beige-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-cbrown-200/80 border-b border-cbrown-300 text-xs">
+              <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-cbrown-600">
+                  <span class="w-3 h-3 rounded-full bg-cbrown-600 inline-block ring-2 ring-beige-100"></span>
+                  Tu ubicación actual
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-semibold text-cbrown-600">
+                  <span class="w-3 h-3 rounded-full bg-mgreen-500 inline-block"></span>
+                  Zonas visitables / reservables
+                </span>
+              </div>
+              <span class="text-cbrown-500 font-medium">Haz clic en un marcador</span>
+            </div>
+
+            <svg
+              id="municipalMapSvg"
+              viewBox="0 0 700 440"
+              class="w-full h-auto block select-none bg-[#F6EFE4]"
+              role="img"
+              aria-label="Mapa interactivo de zonas municipales y tu ubicación actual"
+            >
+              <rect x="0" y="0" width="700" height="440" fill="#F6EFE4" />
+              <!-- Manzanas en beige claro y marrón claro -->
+              <rect x="35" y="30" width="190" height="110" rx="14" fill="#FBF8F3" stroke="#C7A98B" stroke-width="2" />
+              <rect x="255" y="30" width="210" height="110" rx="14" fill="#FBF8F3" stroke="#C7A98B" stroke-width="2" />
+              <rect x="495" y="30" width="170" height="110" rx="14" fill="#FBF8F3" stroke="#C7A98B" stroke-width="2" />
+              <rect x="35" y="170" width="190" height="115" rx="14" fill="#FBF8F3" stroke="#C7A98B" stroke-width="2" />
+              <rect x="255" y="170" width="210" height="115" rx="14" fill="#EFE3D5" stroke="#C7A98B" stroke-width="2" />
+              <rect x="495" y="170" width="170" height="115" rx="14" fill="#FBF8F3" stroke="#C7A98B" stroke-width="2" />
+              <rect x="35" y="315" width="295" height="95" rx="14" fill="#FBF8F3" stroke="#C7A98B" stroke-width="2" />
+              <rect x="360" y="315" width="305" height="95" rx="14" fill="#FBF8F3" stroke="#C7A98B" stroke-width="2" />
+
+              <!-- Avenidas en marrón claro -->
+              <line x1="0" y1="155" x2="700" y2="155" stroke="#C7A98B" stroke-width="8" stroke-dasharray="14 8" />
+              <line x1="0" y1="300" x2="700" y2="300" stroke="#C7A98B" stroke-width="8" stroke-dasharray="14 8" />
+              <line x1="240" y1="0" x2="240" y2="440" stroke="#C7A98B" stroke-width="8" stroke-dasharray="14 8" />
+              <line x1="480" y1="0" x2="480" y2="440" stroke="#C7A98B" stroke-width="8" stroke-dasharray="14 8" />
+
+              <text x="50" y="150" fill="#7D5F42" font-size="11" font-weight="600">Av. Los Alisos</text>
+              <text x="380" y="295" fill="#7D5F42" font-size="11" font-weight="600">Av. Paseo Central</text>
+              <text x="248" y="85" fill="#7D5F42" font-size="11" font-weight="600" transform="rotate(90 248 85)">Jr. Las Flores</text>
+
+              <g id="mapZoneMarkers"></g>
+
+              <!-- Ubicación Actual del Vecino -->
+              <g id="userLocationMarker" transform="translate(350, 225)">
+                <circle class="user-pulse" cx="0" cy="0" r="18" fill="#2F6F4E" opacity="0.35" />
+                <circle cx="0" cy="0" r="11" fill="#7D5F42" stroke="#F6EFE4" stroke-width="3" />
+                <g transform="translate(16, -24)">
+                  <rect x="0" y="0" width="132" height="28" rx="8" fill="#7D5F42" />
+                  <text x="10" y="18" fill="#F6EFE4" font-size="11" font-weight="700">📍 Tu Ubicación Actual</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div id="selectedZoneMapCard" class="rounded-2xl border border-cbrown-300 bg-cbrown-100/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+        </div>
+
+        <!-- Panel Derecho: Buscador de Lugares -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="rounded-2xl border border-cbrown-300 bg-cbrown-100/70 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="placeSearchInput" class="text-sm font-bold text-cbrown-600 flex items-center gap-2">
+                <span>🔎</span>
+                <span>Buscar Lugares y Zonas Municipales</span>
+              </label>
+              <button
+                type="button"
+                onclick="resetSearchAndSelection()"
+                class="text-xs font-bold text-mgreen-500 hover:underline cursor-pointer"
+              >
+                Limpiar filtro
+              </button>
+            </div>
+
+            <div class="relative">
+              <input
+                id="placeSearchInput"
+                type="text"
+                oninput="renderPlacesSearchList()"
+                placeholder="Ej. parque, running, lectura, sombra, adultos..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-cbrown-300 bg-beige-50 text-sm text-cbrown-600 focus:outline-none focus:ring-2 focus:ring-mgreen-500"
+              />
+              <svg class="w-4 h-4 text-cbrown-500 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+              </svg>
+            </div>
+
+            <p id="searchHelperNote" class="text-xs text-cbrown-500">
+              Cada resultado muestra un texto breve con información relevante; haz clic para expandir detalles.
+            </p>
+          </div>
+
+          <div id="placesSearchList" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: RESERVAR ZONA + BARRA DE PASOS + DASHBOARD -->
+    <section id="section-reservas" class="card-surface bg-beige-50 rounded-2xl border border-cbrown-300 p-5 sm:p-6 shadow-sm space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cbrown-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mgreen-500">Gestión de Espacios</span>
+          <h3 class="text-xl font-bold text-cbrown-600 mt-0.5">
+            Reservar Zona Municipal
+          </h3>
+          <p class="text-sm text-cbrown-500 mt-1">
+            Completa tu reserva de forma guiada según el espacio elegido y tu perfil vecinal.
+          </p>
+        </div>
+      </div>
+
+      <!-- Barra de Progreso de Pasos -->
+      <div id="reservationStepBarContainer" class="rounded-2xl bg-cbrown-100/80 border border-cbrown-300 p-4">
+        <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-cbrown-600 mb-3">
+          <span>Progreso de Reserva</span>
+          <span id="stepProgressLabel" class="text-mgreen-500">Paso 1 de 3</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="stepProgressCards"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Checklist Primero en Reservas para Segmento 3 -->
+          <div id="familyReservationChecklistFirst" class="hidden"></div>
+
+          <form id="reservationForm" onsubmit="submitReservation(event)" class="space-y-5 rounded-2xl border border-cbrown-300 p-5 bg-beige-100/60">
+            <div class="space-y-2">
+              <label for="resZoneSelect" class="block text-sm font-bold text-cbrown-600">
+                1. Selecciona la Zona a Reservar
+              </label>
+              <select
+                id="resZoneSelect"
+                onchange="handleReservationZoneChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-cbrown-300 bg-beige-50 text-sm font-medium text-cbrown-600 focus:outline-none focus:ring-2 focus:ring-mgreen-500"
+              ></select>
+              <p id="resZoneInfoPreview" class="text-xs text-cbrown-600 bg-beige-50 p-3 rounded-xl border border-cbrown-200"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label for="resDateInput" class="block text-sm font-bold text-cbrown-600">
+                  2. Fecha de Visita
+                </label>
+                <input
+                  id="resDateInput"
+                  type="date"
+                  onchange="updateReservationStepIndicator()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-cbrown-300 bg-beige-50 text-sm text-cbrown-600 focus:outline-none focus:ring-2 focus:ring-mgreen-500"
+                  required
+                />
+              </div>
+              <div class="space-y-1.5">
+                <label for="resSlotSelect" class="block text-sm font-bold text-cbrown-600">
+                  Horario Disponible
+                </label>
+                <select
+                  id="resSlotSelect"
+                  onchange="updateReservationStepIndicator()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-cbrown-300 bg-beige-50 text-sm text-cbrown-600 focus:outline-none focus:ring-2 focus:ring-mgreen-500"
+                >
+                  <option value="07:00 - 09:00 (Mañana temprana)">07:00 - 09:00 (Mañana temprana)</option>
+                  <option value="09:30 - 11:30 (Mañana suave)">09:30 - 11:30 (Mañana suave)</option>
+                  <option value="16:00 - 18:00 (Tarde familiar)">16:00 - 18:00 (Tarde familiar)</option>
+                  <option value="18:30 - 20:30 (Después de jornada laboral)">18:30 - 20:30 (Después de jornada laboral)</option>
+                  <option value="20:30 - 22:00 (Noche iluminada)">20:30 - 22:00 (Noche iluminada)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label for="resPeopleInput" class="block text-sm font-bold text-cbrown-600">
+                  Número de Asistentes
+                </label>
+                <input
+                  id="resPeopleInput"
+                  type="number"
+                  min="1"
+                  max="12"
+                  value="2"
+                  onchange="updateReservationStepIndicator()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-cbrown-300 bg-beige-50 text-sm text-cbrown-600 focus:outline-none focus:ring-2 focus:ring-mgreen-500"
+                  required
+                />
+              </div>
+              <div class="space-y-1.5">
+                <label for="resSupportSelect" class="block text-sm font-bold text-cbrown-600">
+                  Apoyo o Preferencia Especial
+                </label>
+                <select
+                  id="resSupportSelect"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-cbrown-300 bg-beige-50 text-sm text-cbrown-600 focus:outline-none focus:ring-2 focus:ring-mgreen-500"
+                >
+                  <option value="Sin requerimientos especiales">Sin requerimientos especiales</option>
+                  <option value="Acceso sin escalones / rampa cercana">Acceso sin escalones / rampa cercana</option>
+                  <option value="Asiento de sombra y descanso">Asiento de sombra y descanso</option>
+                  <option value="Zona cercana a servicios higiénicos y agua">Zona cercana a servicios higiénicos y agua</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-cbrown-200">
+              <span class="text-xs text-cbrown-500">
+                Confirmación inmediata con código vecinal municipal.
+              </span>
+              <button
+                type="submit"
+                class="px-5 py-3 rounded-xl text-sm font-bold bg-mgreen-500 hover:bg-mgreen-600 text-beige-50 shadow-sm transition cursor-pointer"
+              >
+                ✓ Confirmar Reserva de Zona
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Dashboard de Reservas Realizadas -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="rounded-2xl border border-cbrown-300 bg-cbrown-100/75 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-mgreen-500">Panel Vecinal</span>
+                <h4 class="text-lg font-bold text-cbrown-600">
+                  Reservas Realizadas
+                </h4>
+              </div>
+              <span id="reservationsCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-mgreen-500 text-beige-50">
+                0 activas
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-beige-50 rounded-xl p-3 border border-cbrown-200">
+                <div class="text-xs text-cbrown-500">Confirmadas</div>
+                <div id="statConfirmedCount" class="text-xl font-bold text-mgreen-500 mt-0.5">0</div>
+              </div>
+              <div class="bg-beige-50 rounded-xl p-3 border border-cbrown-200">
+                <div class="text-xs text-cbrown-500">Próxima Visita</div>
+                <div id="statNextVisit" class="text-sm font-bold text-cbrown-600 mt-1 truncate">Por programar</div>
+              </div>
+            </div>
+
+            <div id="reservationsDashboardList" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: ACTIVIDADES EXTRAS -->
+    <section id="section-actividades" class="card-surface bg-beige-50 rounded-2xl border border-cbrown-300 p-5 sm:p-6 shadow-sm space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cbrown-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mgreen-500">Programación Comunitaria</span>
+          <h3 class="text-xl font-bold text-cbrown-600 mt-0.5">
+            Actividades Extras en Zonas Visitables o Reservadas
+          </h3>
+          <p class="text-sm text-cbrown-500 mt-1">
+            Descubre actividades que puedes realizar dentro de las zonas visitables o reservadas. Haz clic para ver más información.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="activityZoneFilter" class="text-xs font-semibold text-cbrown-600">Filtrar zona:</label>
+          <select
+            id="activityZoneFilter"
+            onchange="renderExtraActivities()"
+            class="px-3 py-2 rounded-xl border border-cbrown-300 bg-beige-100 text-xs sm:text-sm font-medium text-cbrown-600"
+          >
+            <option value="all">Todas las zonas habilitadas</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="extraActivitiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Pie de Página -->
+  <footer class="bg-cbrown-300 border-t border-cbrown-400 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cbrown-600 font-medium">
+      <p>© 2026 Municipalidad Vecinal · Plataforma de Zonas, Reservas y Convivencia Ciudadana.</p>
+      <button
+        type="button"
+        onclick="openSettingsModal()"
+        class="font-bold text-mgreen-700 hover:underline cursor-pointer"
+      >
+        Cambiar Tipografía y Tamaño de Texto
+      </button>
+    </div>
+  </footer>
+
+  <!-- Modal Global de Configuración / Tipografía -->
+  <div
+    id="settingsModal"
+    class="fixed inset-0 z-50 hidden bg-cbrown-600/50 backdrop-blur-xs flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settingsModalTitle"
+  >
+    <div class="bg-beige-50 rounded-2xl border border-cbrown-300 max-w-lg w-full p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-cbrown-200 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mgreen-500">Personalización Global</span>
+          <h3 id="settingsModalTitle" class="text-lg font-bold text-cbrown-600">
+            Configuración de Tipografía y Lectura
+          </h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeSettingsModal()"
+          class="w-9 h-9 rounded-xl bg-cbrown-200 hover:bg-cbrown-300 text-cbrown-600 flex items-center justify-center font-bold cursor-pointer"
+          aria-label="Cerrar configuración"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="block text-sm font-bold text-cbrown-600">
+          Elige la tipografía de toda la plataforma:
+        </label>
+        <div id="fontOptionsList" class="grid grid-cols-1 gap-2.5"></div>
+      </div>
+
+      <div class="space-y-2">
+        <label for="fontSizeRange" class="flex items-center justify-between text-sm font-bold text-cbrown-600">
+          <span>Tamaño de texto base</span>
+          <span id="fontSizeValueLabel" class="text-mgreen-500 font-semibold">100% (16px)</span>
+        </label>
+        <input
+          id="fontSizeRange"
+          type="range"
+          min="15"
+          max="20"
+          step="1"
+          value="16"
+          oninput="previewFontSize(this.value)"
+          class="w-full accent-mgreen-500 cursor-pointer"
+        />
+        <div class="flex justify-between text-xs text-cbrown-500">
+          <span>Compacto (15px)</span>
+          <span>Estándar (16px)</span>
+          <span>Grande / Cómodo (20px)</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between p-3.5 rounded-xl bg-cbrown-100 border border-cbrown-300">
+        <div>
+          <div class="text-sm font-bold text-cbrown-600">Contraste reforzado de bordes</div>
+          <div class="text-xs text-cbrown-500">Resalta contornos de tarjetas y textos en pantalla.</div>
+        </div>
+        <input
+          id="highContrastToggle"
+          type="checkbox"
+          onchange="toggleHighContrast(this.checked)"
+          class="w-5 h-5 accent-mgreen-500 rounded cursor-pointer"
+        />
+      </div>
+
+      <div class="rounded-xl border border-mgreen-500/30 bg-mgreen-50 p-4 space-y-1">
+        <div class="text-xs font-bold uppercase tracking-wider text-mgreen-500">Vista previa de lectura</div>
+        <p class="text-sm text-cbrown-600">
+          “La municipalidad facilita el acceso seguro a parques, circuitos deportivos y espacios culturales para todos los vecinos.”
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button
+          type="button"
+          onclick="resetTypographySettings()"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-cbrown-200 hover:bg-cbrown-300 text-cbrown-600 cursor-pointer"
+        >
+          Restablecer
+        </button>
+        <button
+          type="button"
+          onclick="closeSettingsModal()"
+          class="px-5 py-2.5 rounded-xl text-sm font-bold bg-mgreen-500 hover:bg-mgreen-600 text-beige-50 cursor-pointer"
+        >
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cajón de Notificaciones del Sistema -->
+  <div
+    id="notifDrawer"
+    class="fixed inset-0 z-50 hidden bg-cbrown-600/40 backdrop-blur-xs flex justify-end"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Centro de notificaciones del sistema"
+  >
+    <div class="bg-beige-50 w-full max-w-md h-full p-6 shadow-2xl flex flex-col justify-between overflow-y-auto border-l border-cbrown-300">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-cbrown-200 pb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-mgreen-500">Estado en Tiempo Real</span>
+            <h3 class="text-lg font-bold text-cbrown-600">Notificaciones del Sistema</h3>
+          </div>
+          <button
+            type="button"
+            onclick="toggleNotifDrawer()"
+            class="w-9 h-9 rounded-xl bg-cbrown-200 hover:bg-cbrown-300 text-cbrown-600 flex items-center justify-center font-bold cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div id="notifDrawerList" class="space-y-3"></div>
+      </div>
+
+      <button
+        type="button"
+        onclick="markAllNotificationsRead()"
+        class="mt-6 w-full py-2.5 rounded-xl text-sm font-bold bg-cbrown-200 hover:bg-cbrown-300 text-cbrown-600 cursor-pointer"
+      >
+        Marcar todos como leídos
+      </button>
+    </div>
+  </div>
+
+  <!-- Script externo conectado -->
+  <script src="app.js"></script>
+</body>
+</html>
